@@ -23,3 +23,7 @@ Go to admin panel -> tab customise -> Manage extensions -> enable Annual Star
 2. Delete all files of the extension from ext/rmcgirr83/annualstar
 3. Upload all the new files to the same locations
 4. Go to you phpBB-Board > Admin Control Panel > Customise > Manage extensions > Annual Star: enable
+
+## TODO
+
+Ideas not yet built, practical and speculative alike: [`docs/TODO.md`](docs/TODO.md).
