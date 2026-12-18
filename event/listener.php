@@ -1,24 +1,32 @@
 <?php
 /**
-*
-* @package Annual Star
-* @copyright (c) 2020 Richard McGirr
-* @license http://opensource.org/licenses/gpl-license.php GNU Public License
-*
-*/
+ *
+ * Annual Star extension for the phpBB Forum Software package
+ *
+ * @copyright (c) 2020 Richard McGirr
+ * @copyright (c) 2026, phpBB Modders, https://www.phpbbmodders.com/
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
 
 namespace phpbbmodders\annualstar\event;
 
+use phpbb\config\config;
 use phpbb\language\language;
 use phpbb\template\template;
-
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
-* Event listener
-*/
+ * Adds the annual star to posts and member profiles
+ */
 class listener implements EventSubscriberInterface
 {
+	/** Seconds in a year of membership (365 days) */
+	const SECONDS_PER_YEAR = 31536000;
+
+	/** @var config */
+	protected $config;
+
 	/** @var language */
 	protected $language;
 
@@ -26,59 +34,44 @@ class listener implements EventSubscriberInterface
 	protected $template;
 
 	/**
-	* Constructor
-	* NOTE: The parameters of this method must match in order and type with
-	* the dependencies defined in the services.yml file for this service.
-	*
-	* @param language	$language	Language object
-	* @param template	$template	Template object
-	*/
-	public function __construct(language $language, template $template)
+	 * @param config   $config   Config object
+	 * @param language $language Language object
+	 * @param template $template Template object
+	 */
+	public function __construct(config $config, language $language, template $template)
 	{
+		$this->config = $config;
 		$this->language = $language;
 		$this->template = $template;
 	}
 
 	/**
-	* Assign functions defined in this class to event listeners in the core
-	*
-	* @return array
-	* @static
-	* @access public
-	*/
-	static public function getSubscribedEvents()
+	 * @return array
+	 */
+	public static function getSubscribedEvents()
 	{
-		return array(
-			'core.acp_extensions_run_action_after'	=>	'acp_extensions_run_action_after',
-			'core.viewtopic_cache_guest_data'		=> 'viewtopic_cache_guest_data',
-			'core.viewtopic_cache_user_data'		=> 'viewtopic_cache_user_data',
+		return [
+			'core.page_header'					=> 'page_header',
+			'core.viewtopic_cache_guest_data'	=> 'viewtopic_cache_guest_data',
+			'core.viewtopic_cache_user_data'	=> 'viewtopic_cache_user_data',
 			'core.viewtopic_modify_post_row'	=> 'viewtopic_modify_post_row',
 			'core.memberlist_view_profile'		=> 'memberlist_view_profile',
-		);
-	}
-
-	/* Display additional metdate in extension details
-	*
-	* @param $event			event object
-	* @param return null
-	* @access public
-	*/
-	public function acp_extensions_run_action_after($event)
-	{
-		if ($event['ext_name'] == 'phpbbmodders/annualstar' && $event['action'] == 'details')
-		{
-			$this->language->add_lang('annualstar', $event['ext_name']);
-			$this->template->assign_var('S_BUY_ME_A_BEER_ANNUALSTAR', true);
-		}
+		];
 	}
 
 	/**
-	* Update viewtopic guest data
-	*
-	* @param object $event The event object
-	* @return null
-	* @access public
-	*/
+	 * Tell the templates which display style is in use.
+	 */
+	public function page_header()
+	{
+		$this->template->assign_var('S_ANNUALSTAR_PER_YEAR', (int) $this->config['annualstar_display_mode'] === 1);
+	}
+
+	/**
+	 * Guests have no registration date.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function viewtopic_cache_guest_data($event)
 	{
 		$array = $event['user_cache_data'];
@@ -87,12 +80,10 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	* Update viewtopic user data
-	*
-	* @param object $event The event object
-	* @return null
-	* @access public
-	*/
+	 * Keep each poster's registration date in the viewtopic user cache.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function viewtopic_cache_user_data($event)
 	{
 		$array = $event['user_cache_data'];
@@ -101,130 +92,94 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	* Modify the post row in viewtopic
-	*
-	* @param object $event The event object
-	* @return null
-	* @access public
-	*/
+	 * Add the star to a post's author details.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function viewtopic_modify_post_row($event)
 	{
-		$reg_date = $event['user_poster_data']['user_regdate'];
-		$poster_id = $event['poster_id'];
-		$user_type = $event['user_poster_data']['user_type'];
+		$poster = $event['user_poster_data'];
 
-		if ($user_type != USER_IGNORE && !empty($reg_date))
+		if ($poster['user_type'] == USER_IGNORE || empty($poster['user_regdate']))
 		{
-			$star_css = $this->annual_star($poster_id, $reg_date);
+			return;
+		}
 
-			if (!empty($star_css))
-			{
-				$event['post_row'] = array_merge($event['post_row'], [
-					'STAR_COLOR' => $star_css[$poster_id]['star_color'],
-					'YEAR_COLOR' => $star_css[$poster_id]['year_color'],
-					'REG_OUTPUT' => $star_css[$poster_id]['reg_output'],
-					'REG_YEARS' => $star_css[$poster_id]['reg_years']
-				]);
-			}
+		$star = $this->star_vars($poster['user_regdate']);
+
+		if ($star)
+		{
+			$event['post_row'] = array_merge($event['post_row'], $star);
 		}
 	}
 
 	/**
-	* Add star to member profile
-	*
-	* @param object $event The event object
-	* @return null
-	* @access public
-	*/
+	 * Add the star to a member's profile.
+	 *
+	 * @param \phpbb\event\data $event
+	 */
 	public function memberlist_view_profile($event)
 	{
-		$reg_date = $event['member']['user_regdate'];
-		$user_id = $event['member']['user_id'];
+		$star = $this->star_vars($event['member']['user_regdate']);
 
-		$star_css = $this->annual_star($user_id, $reg_date);
-
-		if (!empty($star_css))
+		if ($star)
 		{
-			$this->template->assign_vars([
-				'STAR_COLOR' => $star_css[$user_id]['star_color'],
-				'YEAR_COLOR' => $star_css[$user_id]['year_color'],
-				'REG_OUTPUT' => $star_css[$user_id]['reg_output'],
-				'REG_YEARS' => $star_css[$user_id]['reg_years']
-			]);
+			$this->template->assign_vars($star);
 		}
 	}
 
 	/**
-	* Display a users annual star
-	*
-	* @param 	int 	$reg_date 	The users registration date
-	* @return	string
-	* @access	public
-	*/
-	private function annual_star($user_id, $reg_date)
+	 * Template variables for a member's star.
+	 *
+	 * @param int|string $reg_date Registration date, Unix timestamp
+	 * @return array Empty when the member has been registered for less than a year,
+	 *               otherwise:
+	 *               ANNUALSTAR_YEARS  full years of membership
+	 *               ANNUALSTAR_TIER   colour tier: 1, 5, 10 or 20 years
+	 *               ANNUALSTAR_TITLE  "N years of membership"
+	 *               ANNUALSTAR_COUNT  stars to draw in one-star-per-year mode
+	 *               ANNUALSTAR_MORE   years left over past the star limit
+	 */
+	protected function star_vars($reg_date)
 	{
-		$this->language->add_lang('annualstar', 'phpbbmodders/annualstar');
-		$star = '';
-		if ($reg_years = (int) ((time() - (int) $reg_date) / 31536000))
-		{
-			if ($reg_years >= 1)
-			{
-				$reg_output = $this->language->lang('YEAR_OF_MEMBERSHIP', $reg_years);
+		$years = (int) ((time() - (int) $reg_date) / self::SECONDS_PER_YEAR);
 
-				//this gets the css for the star
-				$star = $this->generate_star($user_id, $reg_output, $reg_years);
+		if ($years < 1)
+		{
+			return [];
+		}
+
+		$this->language->add_lang('annualstar', 'phpbbmodders/annualstar');
+
+		// 0 means no limit
+		$max_stars = (int) $this->config['annualstar_max_stars'];
+		$count = ($max_stars > 0) ? min($years, $max_stars) : $years;
+
+		return [
+			'ANNUALSTAR_YEARS'	=> $years,
+			'ANNUALSTAR_TIER'	=> $this->tier($years),
+			'ANNUALSTAR_TITLE'	=> $this->language->lang('YEAR_OF_MEMBERSHIP', $years),
+			'ANNUALSTAR_COUNT'	=> $count,
+			'ANNUALSTAR_MORE'	=> $years - $count,
+		];
+	}
+
+	/**
+	 * Colour tier of the star; annualstar.css gives each tier its colour.
+	 *
+	 * @param int $years Full years of membership, at least 1
+	 * @return int
+	 */
+	protected function tier($years)
+	{
+		foreach ([20, 10, 5] as $tier)
+		{
+			if ($years >= $tier)
+			{
+				return $tier;
 			}
 		}
-		return $star;
-	}
 
-	/**
-	* Generate display of the star
-	*
-	* @param	int 	$reg_output 	The users registration date
-	* @return	string
-	* @access	public
-	*/
-	private function generate_star($user_id, $reg_output = '', $reg_years = 0)
-	{
-		/*
-		* change below to whatever colors you want
-		* star_color	the interior color of the star
-		* year_color	the color of the number that displays within the star
-		* lighter star_color will require darker year_color and vice versa
-		*/
-
-		// year 20 and over
-		if ($reg_years >= 20)
-		{
-			$css_array = [
-				'star_color' => 'style="color:#27408B;cursor: pointer;"',
-				'year_color' => 'style="color:white;"'];
-		}
-		// year 10 through 20
-		else if ($reg_years >= 10)
-		{
-			$css_array = [
-				'star_color' => 'style="color:#3A5FCD;cursor: pointer;"',
-				'year_color' => 'style="color:white;"'];
-		}
-		// year 5 through 10
-		else if ($reg_years >= 5)
-		{
-			$css_array = [
-				'star_color' => 'style="color:#4876FF;cursor: pointer;"',
-				'year_color' => 'style="color:white;"'];
-		}
-		//year 1 to 5
-		else if ($reg_years >= 1)
-		{
-			$css_array = [
-				'star_color' => 'style="color:#0076B1;cursor: pointer;"',
-				'year_color' => 'style="color:white;"'];
-		}
-
-		$css_array[$user_id] = array_merge($css_array, ['reg_output' => $reg_output, 'reg_years' => $reg_years]);
-
-		return $css_array;
+		return 1;
 	}
 }

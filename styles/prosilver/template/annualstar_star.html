@@ -1,0 +1,16 @@
+{#
+	One member's star. Included with:
+	years, tier, title, count, more - see listener::star_vars()
+#}
+{% if S_ANNUALSTAR_PER_YEAR %}
+	<span class="annualstar annualstar-per-year annualstar-tier-{{ tier }}" title="{{ title }}">
+		<span aria-hidden="true">{% for i in 1..count %}<i class="fa fa-star annualstar-icon"></i>{% endfor %}{% if more %}<span class="annualstar-more">+{{ more }}</span>{% endif %}</span>
+		<span class="sr-only">{{ title }}</span>
+	</span>
+{% else %}
+	<span class="annualstar fa-stack fa-lg annualstar-tier-{{ tier }}" title="{{ title }}">
+		<i class="fa fa-star fa-stack-2x" aria-hidden="true"></i>
+		<span class="fa-stack-1x annualstar-number" aria-hidden="true">{{ years }}</span>
+		<span class="sr-only">{{ title }}</span>
+	</span>
+{% endif %}

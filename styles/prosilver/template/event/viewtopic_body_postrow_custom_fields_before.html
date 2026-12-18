@@ -1,8 +1,5 @@
-{% if postrow.STAR_COLOR %}
+{% if postrow.ANNUALSTAR_YEARS %}
 	<dd class="profile-annualstar">
-		<span class="fa-stack fa-lg annual_star" {{ postrow.STAR_COLOR }} title="{{ postrow.REG_OUTPUT }}">
-			<i class="fa fa-star fa-stack-2x"></i>
-			<i class="fa fa-stack-1x" {{ postrow.YEAR_COLOR }}>{{ postrow.REG_YEARS }}</i>
-		</span>
+		{% include '@phpbbmodders_annualstar/annualstar_star.html' with {years: postrow.ANNUALSTAR_YEARS, tier: postrow.ANNUALSTAR_TIER, title: postrow.ANNUALSTAR_TITLE, count: postrow.ANNUALSTAR_COUNT, more: postrow.ANNUALSTAR_MORE} %}
 	</dd>
 {% endif %}

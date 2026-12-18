@@ -2,7 +2,18 @@ services:
     phpbbmodders.annualstar.listener:
         class: phpbbmodders\annualstar\event\listener
         arguments:
+            - '@config'
             - '@language'
             - '@template'
         tags:
             - { name: event.listener }
+
+    phpbbmodders.annualstar.controller.acp:
+        class: phpbbmodders\annualstar\controller\acp_controller
+        arguments:
+            - '@config'
+            - '@language'
+            - '@log'
+            - '@request'
+            - '@template'
+            - '@user'
