@@ -1,8 +1,8 @@
 {
-	"name": "rmcgirr83/annualstar",
+	"name": "phpbbmodders/annualstar",
 	"type": "phpbb-extension",
 	"description": "Displays a star with number of years of membership",
-	"homepage": "https://github.com/rmcgirr83/annualstar",
+	"homepage": "https://github.com/phpbbmodders/annualstar",
 	"version": "1.0.3",
 	"time": "2024-07-17",
 	"license": "GPL-2.0-only",

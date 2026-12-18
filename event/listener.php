@@ -7,7 +7,7 @@
 *
 */
 
-namespace rmcgirr83\annualstar\event;
+namespace phpbbmodders\annualstar\event;
 
 use phpbb\language\language;
 use phpbb\template\template;
@@ -65,7 +65,7 @@ class listener implements EventSubscriberInterface
 	*/
 	public function acp_extensions_run_action_after($event)
 	{
-		if ($event['ext_name'] == 'rmcgirr83/annualstar' && $event['action'] == 'details')
+		if ($event['ext_name'] == 'phpbbmodders/annualstar' && $event['action'] == 'details')
 		{
 			$this->language->add_lang('annualstar', $event['ext_name']);
 			$this->template->assign_var('S_BUY_ME_A_BEER_ANNUALSTAR', true);
@@ -163,7 +163,7 @@ class listener implements EventSubscriberInterface
 	*/
 	private function annual_star($user_id, $reg_date)
 	{
-		$this->language->add_lang('annualstar', 'rmcgirr83/annualstar');
+		$this->language->add_lang('annualstar', 'phpbbmodders/annualstar');
 		$star = '';
 		if ($reg_years = (int) ((time() - (int) $reg_date) / 31536000))
 		{
