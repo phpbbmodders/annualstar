@@ -12,6 +12,16 @@ Shows a star for each member's years of membership in their posts and profile: o
 - The star's colour changes at 5, 10 and 20 years.
 - Screen readers announce "N years of membership" instead of reading the icons.
 
+## Screenshots
+
+<a href="docs/images/screenshots/annualstar-single.png"><img src="docs/images/screenshots/annualstar-single.png" alt="Four posts' author details, each with one star holding the number 23, 12, 7 or 2, in four shades of blue" width="440" height="106"></a>
+
+<a href="docs/images/screenshots/annualstar-per-year-limit.png"><img src="docs/images/screenshots/annualstar-per-year-limit.png" alt="The same posts in the one-star-per-year style with a limit of 10: 10 stars and +13, 10 stars and +2, 7 stars and 2 stars" width="440" height="106"></a>
+
+<a href="docs/images/screenshots/annualstar-acp-settings.png"><img src="docs/images/screenshots/annualstar-acp-settings.png" alt="The Annual Star settings page with the display style and the maximum number of stars" width="440" height="84"></a>
+
+More, with captions: [all screenshots](docs/images/screenshots/README.md).
+
 ## Requirements
 
 - phpBB 3.3.19 or later
