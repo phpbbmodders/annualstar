@@ -13,7 +13,7 @@
 /* Single star: the number of years inside the star */
 .annualstar-number {
 	color: #ffffff;
-	font-size: 0.5em;
+	font-size: 0.75em;
 	font-weight: bold;
 }
 
@@ -26,6 +26,7 @@
 }
 
 .annualstar-icon {
+	font-size: 1.2em;
 	margin-right: 1px;
 }
 
