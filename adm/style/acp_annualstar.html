@@ -1,0 +1,30 @@
+{% include 'overall_header.html' %}
+
+<h1>{{ lang('ACP_ANNUALSTAR_SETTINGS') }}</h1>
+
+<p>{{ lang('ACP_ANNUALSTAR_SETTINGS_EXPLAIN') }}</p>
+
+<form id="acp_annualstar" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('ACP_ANNUALSTAR_DISPLAY') }}</legend>
+		<dl>
+			<dt><label>{{ lang('ACP_ANNUALSTAR_DISPLAY_MODE') }}{{ lang('COLON') }}</label><br><span>{{ lang('ACP_ANNUALSTAR_DISPLAY_MODE_EXPLAIN') }}</span></dt>
+			<dd>
+				<label><input type="radio" class="radio" name="annualstar_display_mode" value="0"{% if not S_ANNUALSTAR_PER_YEAR %} checked="checked"{% endif %}> {{ lang('ACP_ANNUALSTAR_SINGLE') }}</label><br>
+				<label><input type="radio" class="radio" name="annualstar_display_mode" value="1"{% if S_ANNUALSTAR_PER_YEAR %} checked="checked"{% endif %}> {{ lang('ACP_ANNUALSTAR_PER_YEAR') }}</label>
+			</dd>
+		</dl>
+		<dl>
+			<dt><label for="annualstar_max_stars">{{ lang('ACP_ANNUALSTAR_MAX_STARS') }}{{ lang('COLON') }}</label><br><span>{{ lang('ACP_ANNUALSTAR_MAX_STARS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="annualstar_max_stars" name="annualstar_max_stars" min="0" max="999" value="{{ ANNUALSTAR_MAX_STARS }}"></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}">&nbsp;
+		<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}">
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'overall_footer.html' %}

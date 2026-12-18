@@ -1,0 +1,37 @@
+/* Annual Star extension for the phpBB Forum Software package */
+
+.annualstar {
+	cursor: help;
+}
+
+/* Star colour by years of membership; each gives white numbers at least 4.5:1 contrast */
+.annualstar-tier-1 { color: #0076b1; }
+.annualstar-tier-5 { color: #3467ff; }
+.annualstar-tier-10 { color: #3a5fcd; }
+.annualstar-tier-20 { color: #27408b; }
+
+/* Single star: the number of years inside the star */
+.annualstar-number {
+	color: #ffffff;
+	font-size: 0.75em;
+	font-weight: bold;
+}
+
+/* One star per year: let long rows wrap */
+.annualstar-per-year {
+	display: inline-block;
+	max-width: 100%;
+	line-height: 1.4;
+	white-space: normal;
+}
+
+.annualstar-icon {
+	font-size: 1.2em;
+	margin-right: 1px;
+}
+
+.annualstar-more {
+	color: #333333;
+	font-weight: bold;
+	margin-left: 2px;
+}

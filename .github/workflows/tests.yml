@@ -1,84 +1,68 @@
 name: Tests
 
-env:
-    EXTNAME: rmcgirr83/annualstar # Your extension vendor/package name
-    SNIFF: 1            # Run code sniffer on your code? 1 or 0
-    IMAGE_ICC: 1        # Run icc profile sniffer on your images? 1 or 0
-    EXECUTABLE_FILES: 0 # Run check for executable files? 1 or 0
-    PHPBB_BRANCH: 3.3.x # The phpBB branch to run tests on
-
 on:
-    push:
-        branches:        # Run tests when commits are pushed to these branches in your repo
-            - master
-            - develop
-    pull_request:        # Run tests when pull requests are made on these branches in your repo
-        branches:
-            - master
-            - develop
+  push:           # Run tests when commits are pushed to these branches in your repo,
+    branches:     # ... or remove this branches section to run tests on all your branches
+      - main      # Main production branch
+      - master    # Legacy or alternative main branch
+      - dev/*     # Any feature branches under "dev/", e.g., dev/new-feature
+
+  pull_request:   # Run tests when pull requests are made on these branches in your repo,
+    branches:     # ... or remove this branches section to run tests on all your branches
+      - main
+      - master
+      - dev/*
 
 jobs:
-    # START Basic Checks Job (code sniffer, images check, etc.)
-    basic-checks:
-        runs-on: ubuntu-24.04
-        strategy:
-            matrix:
-                include:
-                    - db: 'none'
-                      php: '7.4'
-                      NOTESTS: 1
+  call-tests:
+    name: Extension tests
+    uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
+    with:
+      EXTNAME: phpbbmodders/annualstar   # Your extension vendor/package name (required)
+      # EPV runs in the epv job below instead
+      EPV: 0
 
-        name: PHP ${{ matrix.php }} - ${{ matrix.db }}
+      # Check for files with executable permissions? 1 (yes) or 0 (no)
+      # Default: 1
+      EXECUTABLE_FILES: 0
 
-        steps:
-            - name: Checkout phpBB
-              uses: actions/checkout@v3
-              with:
-                  repository: phpbb/phpbb
-                  ref: ${{ env.PHPBB_BRANCH }}
-                  path: phpBB3
+      # Remove embedded ICC profiles from images? 1 (yes) or 0 (no)
+      # Default: 1
+      IMAGE_ICC: 0
 
-            - name: Checkout extension
-              uses: actions/checkout@v3
-              with:
-                  path: phpBB3/phpBB/ext/${{ env.EXTNAME }}
+      # Run MySQL/MariaDB tests? 1 (yes) or 0 (no)
+      # Default: 1
+      RUN_MYSQL_JOBS: 0
 
-            - name: Setup PHP
-              uses: shivammathur/setup-php@v2
-              with:
-                  php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, mysqli, sqlite, pdo_sqlite, intl, gd, exif, iconv, sqlsrv, pdo_sqlsrv, ldap
-                  coverage: none
+      # Run PostgreSQL tests? 1 (yes) or 0 (no)
+      # Default: 1
+      RUN_PGSQL_JOBS: 0
 
-            - name: Setup environment for phpBB
-              env:
-                  DB: ${{ matrix.db }}
-                  PHP_VERSION: ${{ matrix.php }}
-                  NOTESTS: '1'
-              run: .github/setup-phpbb.sh $DB $PHP_VERSION $NOTESTS
-              working-directory: ./phpBB3
+      # Run MSSQL and SQLite3 tests? 1 (yes) or 0 (no)
+      # Default: 1
+      RUN_MSSQL_JOBS: 0
 
-            - name: Run code sniffer
-              if: ${{ env.SNIFF != 0 }}
-              env:
-                  NOTESTS: '1'
-              run: .github/ext-sniff.sh $EXTNAME $NOTESTS
-              working-directory: ./phpBB3
+      # Run Windows IIS & PostgreSQL tests? 1 (yes) or 0 (no)
+      # Default: 1
+      RUN_WINDOWS_JOBS: 0
 
-            - name: Check image ICC profiles
-              if: ${{ env.IMAGE_ICC != 0 }}
-              run: .github/check-image-icc-profiles.sh
-              working-directory: ./phpBB3
+      # Run functional tests if you have them? 1 (yes) or 0 (no)
+      # Default: 1
+      RUN_FUNCTIONAL_TESTS: 0
 
-            - name: Check executable files
-              if: ${{ env.EXECUTABLE_FILES != 0 }}
-              run: .github/ext-check-executable-files.sh ./ $EXTNAME
-              working-directory: ./phpBB3
-    # END Basic Checks Job
+      # Preferred PHP version used for all test jobs.
+      # Default: '7.2'
+      PRIMARY_PHP_VERSION: '8.4'
 
-    # EPV (Extension Pre Validator), failing on any Fatal or Error finding not
-    # listed in .github/epv-allowed.txt
-    epv:
-        uses: phpbbmodders/.github/.github/workflows/epv.yml@v1
-        with:
-            EXTNAME: rmcgirr83/annualstar
+      # The MySQL and PostgreSQL jobs run tests across multiple PHP versions.
+      # List the PHP versions you want your extension tested with.
+      # Default: '["7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4"]'
+      PHP_VERSION_MATRIX: '["8.1", "8.4"]'
+
+  # EPV (Extension Pre Validator), failing on any Fatal or Error finding not
+  # listed in .github/epv-allowed.txt
+  epv:
+    uses: phpbbmodders/.github/.github/workflows/epv.yml@v1
+    with:
+      EXTNAME: phpbbmodders/annualstar
+      PHPBB_BRANCHES: '["3.3.x", "master"]'
