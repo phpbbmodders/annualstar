@@ -4,9 +4,9 @@
 	cursor: help;
 }
 
-/* Star colour by years of membership */
+/* Star colour by years of membership; each gives white numbers at least 4.5:1 contrast */
 .annualstar-tier-1 { color: #0076b1; }
-.annualstar-tier-5 { color: #4876ff; }
+.annualstar-tier-5 { color: #3467ff; }
 .annualstar-tier-10 { color: #3a5fcd; }
 .annualstar-tier-20 { color: #27408b; }
 
@@ -31,6 +31,7 @@
 }
 
 .annualstar-more {
+	color: #333333;
 	font-weight: bold;
 	margin-left: 2px;
 }
